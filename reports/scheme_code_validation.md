@@ -16,7 +16,7 @@ A scheme code acts as a key that connects a scheme in the master table to that s
 
 ## Live API identity
 
-Checked at **2026-12-18T15:42:20.376836+00:00** using MFapi.in. A valid HTTP response is not enough: code and returned fund name must both match.
+Checked at **2026-12-18T15:54:53.151615+00:00** using MFapi.in. A valid HTTP response is not enough: code and returned fund name must both match.
 
 ### Requested NAV downloads
 

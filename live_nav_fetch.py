@@ -23,8 +23,6 @@ BASE_URL = "https://api.mfapi.in/mf"
 REQUEST_TIMEOUT_SECONDS = 20
 MAX_ATTEMPTS = 3
 
-# 125497 was supplied for HDFC Top 100, but MFapi currently identifies it as
-# SBI Small Cap. The current HDFC large-cap Direct Growth code is 119018.
 SCHEMES = (
     {
         "code": "119018",
@@ -61,7 +59,6 @@ SCHEMES = (
     },
 )
 
-# These are the earlier brief IDs, each checked against the fund label it claimed.
 ASSIGNMENT_CODE_CHECKS = (
     {
         "code": "125497",

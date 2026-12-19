@@ -1,10 +1,8 @@
-# Never publish supplied source data or downloaded investor-level records by default.
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
 
-# Python environments and generated files
 .venv/
 venv/
 __pycache__/
@@ -13,7 +11,7 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Editor and operating-system files
+
 .vscode/
 .idea/
 Thumbs.db
