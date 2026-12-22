@@ -1,4 +1,4 @@
-# Mutual Fund Analytics — Day 1
+# Mutual Fund Analytics — Day 1 and Day 2
 
 Day 1 loads and inspects the ten supplied CSVs, writes local data-quality reports,
 and downloads six correctly identified Direct Growth NAV histories from MFapi.in.
@@ -10,15 +10,20 @@ The source CSVs are never edited.
 mutual-fund-analytics/
 ├── data/
 │   ├── raw/                  # Supplied CSVs and downloaded NAV; ignored by Git
-│   └── processed/            # Reserved for later work
+│   └── processed/            # Day 2 clean CSVs and rejects; ignored by Git
 ├── dashboard/                # Reserved for later work
 ├── docs/                     # Beginner-friendly walkthrough
 ├── notebooks/                # Reserved for later work
-├── reports/                  # Generated Markdown reports
+├── reports/                  # Generated quality and database-load reports
 ├── sql/                      # Reserved for later work
 ├── tests/                    # Focused offline checks
 ├── data_ingestion.py
 ├── live_nav_fetch.py
+├── data_cleaning.py
+├── database_loader.py
+├── data_dictionary.py
+├── schema.sql
+├── queries.sql
 ├── requirements.txt
 └── README.md
 ```
@@ -75,20 +80,58 @@ performance, and transaction tables. This is separate from verifying that a
 code still identifies the intended fund in MFapi.in. See both generated reports
 for the live results and any exceptions.
 
+## Day 2 — Clean data, SQLite, and analytical SQL
+
+Run the reproducible Day 2 pipeline from the project root after installing
+`requirements.txt` and confirming the ten source CSVs are in `data/raw/`:
+
+```powershell
+python data_cleaning.py
+python database_loader.py
+python data_dictionary.py
+python -m unittest discover -s tests -v
+```
+
+`data_cleaning.py` writes one cleaned CSV for each supplied base CSV under
+`data/processed/`; rejected rows, when present, are retained under
+`data/processed/rejected/` with a `_reject_reason` field. Raw CSVs are never
+rewritten. Cleaning counts and decisions are recorded in
+`reports/day2_cleaning_summary.md`.
+
+`database_loader.py` rebuilds `bluestock_mf.db` from the cleaned files in a
+single transaction, verifies table and row counts, checks foreign keys, and
+executes all ten statements in `queries.sql`. Its reconciliation is written to
+`reports/day2_database_loading.md`. Re-running it replaces the previous
+database contents from the current cleaned inputs instead of appending duplicate
+rows.
+
+The SQLite model includes `dim_fund`, `dim_fund_house`, and `dim_date`, plus
+facts for NAV, transactions, performance, AUM, industry SIP inflows, category
+inflows, folios, portfolio holdings, and benchmark values. See `schema.sql` for
+constraints and `data_dictionary.md` for columns, keys, and grains.
+
+Some source grains cannot be joined to a fund or a date without inventing
+information: scheme performance and scheme-level AUM have no as-of date, and
+industry-level SIP/folio/inflow tables have no scheme identifier. These are
+preserved as undated snapshots or separate aggregate facts. Monthly source
+periods use the first day as a month key, not as a fabricated daily event.
+
 ## Data privacy and Git
 
 All of `data/raw/` and `data/processed/` are excluded from Git. In particular,
 `08_investor_transactions.csv` contains investor-level fields and must not be
-published until its owner confirms that publication is permitted. The reports
-contain aggregate counts and classification labels, not transaction rows.
+published until its owner confirms that publication is permitted. All processed
+CSVs and `bluestock_mf.db` are also ignored because they contain transaction
+data. The reports contain aggregate counts and classification labels, not
+transaction rows.
 
 Inspect the staged file list before committing:
 
 ```powershell
 git status --short
-git add .gitignore README.md requirements.txt data_ingestion.py live_nav_fetch.py docs reports tests dashboard notebooks sql data\raw\.gitkeep data\processed\.gitkeep
+git add .gitignore README.md data_cleaning.py database_loader.py data_dictionary.py schema.sql queries.sql data_dictionary.md tests\test_day2.py reports\day2_cleaning_summary.md reports\day2_database_loading.md
 git status --short
-git commit -m "Day 1: Data ingestion complete"
+git commit -m "Day 2: Cleaned data + SQLite DB loaded"
 ```
 
 For a private GitHub repository, first confirm that `gh auth status` shows the

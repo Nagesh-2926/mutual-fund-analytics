@@ -2,6 +2,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+*.db
 
 .venv/
 venv/
@@ -10,9 +11,9 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
-
-
 .vscode/
 .idea/
 Thumbs.db
 Desktop.ini
+
+docs/
